@@ -736,24 +736,47 @@
         </div>
       </div>
 
-      <!-- Panel Cài đặt Gemini (đã ẩn API key khỏi giao diện) -->
+      <!-- Panel Cài đặt Gemini (người dùng tự nhập API key) -->
       <div id="cfgPanel" class="hidden glass-card rounded-2xl p-5 mb-4 border-cyber-neon/30">
-        <div class="flex items-center justify-between mb-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <h3 class="text-sm font-bold text-cyber-neon">Cấu hình Gemini API</h3>
-          <span id="cfgKeyBadge" class="inline-flex items-center gap-1.5 text-xs text-cyber-neon font-medium">
-            <span class="w-1.5 h-1.5 rounded-full bg-cyber-neon"></span>
-            API Key đã ẩn &amp; sẵn sàng
+          <span id="cfgKeyBadge" class="inline-flex items-center gap-1.5 text-xs text-cyber-amber font-medium">
+            <span class="w-1.5 h-1.5 rounded-full bg-cyber-amber"></span>
+            Chưa nhập API Key
           </span>
         </div>
         <div class="grid sm:grid-cols-2 gap-4">
           <div>
-            <span class="block text-xs font-medium text-cyber-muted mb-1.5">Trạng thái Gemini API Key</span>
-            <div class="w-full px-3.5 py-2.5 rounded-xl bg-cyber-bg border border-cyber-border text-sm font-mono text-cyber-muted flex items-center justify-between select-none">
-              <span id="cfgKeyText" class="tracking-widest">••••••••••••••••••••••••</span>
-              <span class="inline-flex items-center gap-1 text-[11px] font-sans font-semibold text-cyber-neon bg-cyber-neon/10 border border-cyber-neon/25 px-2 py-0.5 rounded-md">
-                <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                Đã tách file
-              </span>
+            <label for="apiKeyInput" class="block text-xs font-medium text-cyber-muted mb-1.5">Gemini API Key của bạn</label>
+            <div class="relative flex items-center">
+              <input id="apiKeyInput" type="password" autocomplete="off" spellcheck="false"
+                placeholder="Dán Gemini API Key của bạn vào đây..."
+                class="w-full pl-3.5 pr-20 py-2.5 rounded-xl bg-cyber-bg border border-cyber-border text-sm font-mono text-cyber-text placeholder-cyber-muted/60 focus:outline-none focus:border-cyber-neon" />
+              <div class="absolute right-2 flex items-center gap-1">
+                <button id="toggleKeyVisBtn" type="button" title="Hiện/Ẩn API Key" aria-label="Hiện hoặc ẩn API Key"
+                  class="p-1.5 rounded-lg text-cyber-muted hover:text-cyber-neon hover:bg-white/5 transition-colors">
+                  <svg id="eyeOpenIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                  </svg>
+                  <svg id="eyeOffIcon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/>
+                  </svg>
+                </button>
+                <button id="clearKeyBtn" type="button" title="Xóa API Key" aria-label="Xóa API Key"
+                  class="hidden p-1.5 rounded-lg text-cyber-muted hover:text-red-400 hover:bg-white/5 transition-colors">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-cyber-muted">
+              <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                <input id="rememberKeyChk" type="checkbox" class="accent-[#8ee05a] rounded" />
+                <span>Lưu trên trình duyệt này</span>
+              </label>
+              <span>Chỉ dùng key cá nhân (Google AI Studio)</span>
             </div>
           </div>
           <div>
@@ -766,6 +789,7 @@
               <option value="gemini-2.0-flash"></option>
               <option value="gemini-2.5-pro"></option>
             </datalist>
+            <p class="mt-2 text-[11px] text-cyber-muted">Key của bạn không lưu trên server web, chỉ gửi trực tiếp tới Google Gemini khi bạn chat.</p>
           </div>
         </div>
       </div>
@@ -1405,22 +1429,87 @@
     });
 
     // ==================== 5. CHATBOT HỎI ĐÁP RAG ====================
-    // API key nằm trên server (api/chat.js), trình duyệt không giữ key.
     const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
+    const KEY_STORAGE = 'huecybersafe_user_api_key';
     const chatHistory = [];
 
-    // Dọn dấu vết API key cũ từng lưu trong localStorage
+    const apiKeyInput = $('apiKeyInput');
+    const rememberKeyChk = $('rememberKeyChk');
+    const toggleKeyVisBtn = $('toggleKeyVisBtn');
+    const clearKeyBtn = $('clearKeyBtn');
+    const cfgKeyBadge = $('cfgKeyBadge');
+
+    // Dọn dấu vết API key cũ nếu từng lưu trong localStorage
     try {
       localStorage.removeItem('gk');
       localStorage.removeItem('huecybersafe_gk');
     } catch (e) {}
 
+    // Nạp lại API key nếu người dùng từng tích "Lưu trên trình duyệt này"
+    try {
+      const savedKey = localStorage.getItem(KEY_STORAGE) || '';
+      if (savedKey) {
+        apiKeyInput.value = savedKey;
+        rememberKeyChk.checked = true;
+      }
+    } catch (e) {}
+
+    function updateKeyUI() {
+      const hasKey = apiKeyInput.value.trim().length > 0;
+      clearKeyBtn.classList.toggle('hidden', !hasKey);
+      if (hasKey) {
+        cfgKeyBadge.className = 'inline-flex items-center gap-1.5 text-xs text-cyber-neon font-medium';
+        cfgKeyBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-cyber-neon"></span>Đã nhập API Key';
+      } else {
+        cfgKeyBadge.className = 'inline-flex items-center gap-1.5 text-xs text-cyber-amber font-medium';
+        cfgKeyBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-cyber-amber"></span>Chưa nhập API Key';
+      }
+    }
+
+    function syncKeyStorage() {
+      try {
+        const key = apiKeyInput.value.trim();
+        if (rememberKeyChk.checked && key) {
+          localStorage.setItem(KEY_STORAGE, key);
+        } else {
+          localStorage.removeItem(KEY_STORAGE);
+        }
+      } catch (e) {}
+    }
+
+    apiKeyInput.addEventListener('input', () => {
+      updateKeyUI();
+      syncKeyStorage();
+    });
+
+    rememberKeyChk.addEventListener('change', syncKeyStorage);
+
+    toggleKeyVisBtn.addEventListener('click', () => {
+      const showing = apiKeyInput.type === 'text';
+      apiKeyInput.type = showing ? 'password' : 'text';
+      $('eyeOpenIcon').classList.toggle('hidden', !showing);
+      $('eyeOffIcon').classList.toggle('hidden', showing);
+    });
+
+    clearKeyBtn.addEventListener('click', () => {
+      apiKeyInput.value = '';
+      apiKeyInput.type = 'password';
+      $('eyeOpenIcon').classList.remove('hidden');
+      $('eyeOffIcon').classList.add('hidden');
+      try {
+        localStorage.removeItem(KEY_STORAGE);
+      } catch (e) {}
+      updateKeyUI();
+      apiKeyInput.focus();
+    });
+
     // Đảm bảo ô model luôn mặc định là gemini-3.5-flash-lite
     $('modelInput').value = DEFAULT_MODEL;
+    updateKeyUI();
 
-    if ($('cfgKeyText')) {
-      $('cfgKeyText').textContent = 'Lưu trên server';
-      $('cfgKeyText').classList.remove('tracking-widest');
+    // Nếu chưa có API key thì mở sẵn khung Cài đặt Gemini để người dùng dễ thấy
+    if (!apiKeyInput.value.trim()) {
+      $('cfgPanel').classList.remove('hidden');
     }
 
     $('toggleCfgBtn').addEventListener('click', () => {
@@ -1471,7 +1560,7 @@
     function initChat() {
       $('chatLog').innerHTML = '';
       chatHistory.length = 0;
-      appendMessage('ai', 'Chào bạn! Tôi là trợ lý AI HueCyberSafe. Bạn có thể hỏi tôi về cách nhận biết lừa đảo mạng, bảo vệ mã OTP, xử lý khi lỡ bấm link lạ hoặc cách dùng AI an toàn.');
+      appendMessage('ai', 'Chào bạn! Tôi là trợ lý AI HueCyberSafe. Hãy nhập Gemini API Key của bạn vào khung "Cài đặt Gemini" phía trên (nếu chưa có), sau đó hỏi tôi về cách nhận biết lừa đảo mạng, bảo vệ mã OTP, xử lý khi lỡ bấm link lạ hoặc cách dùng AI an toàn.');
     }
 
     $('clearChatBtn').addEventListener('click', initChat);
@@ -1494,8 +1583,16 @@
     async function sendChatMessage() {
       const raw = $('chatInput').value.trim();
       const model = $('modelInput').value.trim() || DEFAULT_MODEL;
+      const apiKey = apiKeyInput.value.trim();
 
       if (!raw) return;
+
+      if (!apiKey) {
+        $('cfgPanel').classList.remove('hidden');
+        apiKeyInput.focus();
+        appendMessage('ai', 'Bạn chưa nhập Gemini API Key. Hãy dán API key của bạn vào khung "Cài đặt Gemini" phía trên rồi gửi lại câu hỏi nhé.');
+        return;
+      }
 
       // Quét và che thông tin nhạy cảm trước khi gửi
       const { masked, found } = scanSensitive(raw);
@@ -1521,14 +1618,20 @@
         matchedDocs.map((d) => `- ${d.title}: ${d.content}`).join('\n');
 
       try {
-        const res = await fetch('/api/chat', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: sysText }] },
-            contents: [...chatHistory, userTurn]
-          })
-        });
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': apiKey
+            },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: sysText }] },
+              contents: [...chatHistory, userTurn]
+            })
+          }
+        );
 
         const data = await res.json();
         if (!res.ok) {
@@ -1547,7 +1650,7 @@
         appendMessage('ai', replyText, matchedDocs);
       } catch (err) {
         thinkingBubble.parentElement.remove();
-        appendMessage('ai', `Không thể kết nối tới Gemini: ${err.message}. Vui lòng kiểm tra lại tên model (mặc định: ${DEFAULT_MODEL}) hoặc kết nối mạng.`);
+        appendMessage('ai', `Không thể kết nối tới Gemini: ${err.message}. Vui lòng kiểm tra lại API key, tên model (mặc định: ${DEFAULT_MODEL}) hoặc kết nối mạng.`);
       } finally {
         $('sendBtn').disabled = false;
         $('chatInput').focus();
