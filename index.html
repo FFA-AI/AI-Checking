@@ -1,0 +1,1698 @@
+<!doctype html>
+<html lang="vi" class="scroll-smooth">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI HueCyberSafe — An Toàn Mạng & Trợ Lý AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    body.hue-loading {
+      overflow: hidden;
+    }
+
+    #hueLoader {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(255, 207, 90, 0.10) 0%, rgba(142, 224, 90, 0.06) 28%, transparent 60%),
+        linear-gradient(rgba(142, 224, 90, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(142, 224, 90, 0.035) 1px, transparent 1px),
+        #04150f;
+      background-size: 100% 100%, 40px 40px, 40px 40px, 100% 100%;
+      color: #ecfbe9;
+      font-family: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+      transition: opacity 0.55s ease, visibility 0.55s ease;
+    }
+
+    #hueLoader.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .hue-loader-card {
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+    }
+
+    .hue-emblem {
+      width: 240px;
+      height: 150px;
+      margin: 0 auto 10px;
+      display: block;
+      overflow: visible;
+    }
+
+    @keyframes hueSpinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes hueGlowPulse {
+      0%, 100% { opacity: 0.45; transform: scale(0.96); }
+      50% { opacity: 0.85; transform: scale(1.04); }
+    }
+
+    @keyframes hueWaveFlow {
+      0% { stroke-dashoffset: 0; opacity: 0.65; }
+      50% { opacity: 1; }
+      100% { stroke-dashoffset: -48; opacity: 0.65; }
+    }
+
+    @keyframes hueLanternGlow {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 1; }
+    }
+
+    .hue-halo-ring {
+      transform-origin: 120px 68px;
+      animation: hueSpinSlow 18s linear infinite;
+    }
+
+    .hue-halo-glow {
+      transform-origin: 120px 68px;
+      animation: hueGlowPulse 3s ease-in-out infinite;
+    }
+
+    .hue-wave-line {
+      stroke-dasharray: 24 8;
+      animation: hueWaveFlow 2.6s linear infinite;
+    }
+
+    .hue-wave-line.delay {
+      animation-delay: -1.1s;
+    }
+
+    .hue-window {
+      animation: hueLanternGlow 1.8s ease-in-out infinite;
+    }
+    .hue-window.w2 { animation-delay: 0.25s; }
+    .hue-window.w3 { animation-delay: 0.5s; }
+    .hue-window.w4 { animation-delay: 0.75s; }
+
+    .hue-brand {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0;
+      line-height: 1.2;
+      color: #ecfbe9;
+    }
+
+    .hue-brand span {
+      background: linear-gradient(90deg, #8ee05a 0%, #ffcf5a 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hue-sub {
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #ffcf5a;
+      margin: 5px 0 26px;
+      opacity: 0.9;
+    }
+
+    .hue-track-wrap {
+      position: relative;
+      width: 100%;
+      padding-top: 18px;
+    }
+
+    .hue-track {
+      position: relative;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(11, 45, 32, 0.95);
+      border: 1px solid rgba(142, 224, 90, 0.25);
+      overflow: hidden;
+      box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.45);
+    }
+
+    .hue-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #1f5c3f 0%, #8ee05a 58%, #ffcf5a 100%);
+      box-shadow: 0 0 14px rgba(142, 224, 90, 0.55);
+      transition: width 0.08s linear;
+    }
+
+    .hue-nonla-head {
+      position: absolute;
+      top: 0;
+      left: 0%;
+      transform: translateX(-50%);
+      width: 24px;
+      height: 16px;
+      filter: drop-shadow(0 0 6px rgba(255, 207, 90, 0.75));
+      transition: left 0.08s linear;
+      pointer-events: none;
+    }
+
+    .hue-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: #9ec2ab;
+    }
+
+    #hueProgressPct {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-weight: 600;
+      color: #ffcf5a;
+      min-width: 40px;
+      text-align: right;
+    }
+
+    #hueSkipBtn {
+      margin-top: 22px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(142, 224, 90, 0.25);
+      background: rgba(7, 34, 24, 0.7);
+      color: #9ec2ab;
+      font-size: 0.72rem;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    #hueSkipBtn:hover {
+      color: #ecfbe9;
+      border-color: rgba(255, 207, 90, 0.55);
+      background: rgba(11, 45, 32, 0.95);
+    }
+
+    /* Thanh loading cuộn trang bám sát đáy Navbar */
+    #scrollProgress {
+      position: absolute;
+      left: 0;
+      bottom: -1px;
+      height: 2.5px;
+      width: 0%;
+      background: linear-gradient(90deg, #8ee05a 0%, #ffcf5a 100%);
+      box-shadow: 0 0 10px rgba(142, 224, 90, 0.65);
+      transition: width 0.06s linear;
+      pointer-events: none;
+    }
+
+    /* Thanh shimmer nhỏ trong bong bóng Đang suy nghĩ của Chatbot */
+    @keyframes hueShimmer {
+      0% { background-position: -180px 0; }
+      100% { background-position: 180px 0; }
+    }
+
+    .hue-chat-bar {
+      width: 140px;
+      height: 3px;
+      margin-top: 7px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(31, 92, 63, 0.45) 0%, #8ee05a 45%, #ffcf5a 65%, rgba(31, 92, 63, 0.45) 100%);
+      background-size: 180px 100%;
+      animation: hueShimmer 1.3s linear infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hue-halo-ring, .hue-halo-glow, .hue-wave-line, .hue-window, .hue-chat-bar {
+        animation: none;
+      }
+    }
+  </style>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Be Vietnam Pro"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            cyber: {
+              bg: '#04150f',
+              surface: '#072218',
+              card: '#0b2d20',
+              border: '#1f5c3f',
+              neon: '#8ee05a',
+              amber: '#ffcf5a',
+              text: '#ecfbe9',
+              muted: '#9ec2ab',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Nền lưới công nghệ kết hợp ánh sáng radial tinh tế */
+    body {
+      background-color: #04150f;
+      color: #ecfbe9;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(142, 224, 90, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 85% 30%, rgba(31, 92, 63, 0.18) 0%, transparent 50%),
+        linear-gradient(rgba(142, 224, 90, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(142, 224, 90, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+      background-attachment: fixed;
+    }
+
+    /* Hiệu ứng Glassmorphism cho thẻ và Navbar */
+    .glass-card {
+      background: rgba(7, 34, 24, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(142, 224, 90, 0.16);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.28);
+    }
+
+    .glass-nav {
+      background: rgba(4, 21, 15, 0.82);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(142, 224, 90, 0.15);
+    }
+
+    /* Thanh cuộn tùy chỉnh */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #04150f;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1f5c3f;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #8ee05a;
+    }
+
+    /* Trạng thái active cho mục Navbar */
+    .nav-link.active {
+      color: #8ee05a;
+      background: rgba(142, 224, 90, 0.12);
+    }
+
+    /* Hiệu ứng chấm đang suy nghĩ */
+    @keyframes pulseDot {
+      0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+    .dot-1 { animation: pulseDot 1.4s infinite ease-in-out both; animation-delay: -0.32s; }
+    .dot-2 { animation: pulseDot 1.4s infinite ease-in-out both; animation-delay: -0.16s; }
+    .dot-3 { animation: pulseDot 1.4s infinite ease-in-out both; }
+  </style>
+</head>
+<body class="hue-loading font-sans antialiased selection:bg-cyber-neon selection:text-cyber-bg overflow-x-hidden">
+
+  <!-- ==================== MÀN HÌNH LOADING BIỂU TƯỢNG TP. HUẾ ==================== -->
+  <div id="hueLoader" role="status" aria-live="polite" aria-label="Đang tải AI HueCyberSafe">
+    <div class="hue-loader-card">
+      <!-- SVG kết hợp: Tháp Phước Duyên (Chùa Thiên Mụ) + 6 nhịp Cầu Trường Tiền + Sông Hương -->
+      <svg class="hue-emblem" viewBox="0 0 240 150" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <radialGradient id="hueHaloGrad" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ffcf5a" stop-opacity="0.32" />
+            <stop offset="55%" stop-color="#8ee05a" stop-opacity="0.12" />
+            <stop offset="100%" stop-color="#04150f" stop-opacity="0" />
+          </radialGradient>
+          <linearGradient id="hueGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ffcf5a" />
+            <stop offset="100%" stop-color="#8ee05a" />
+          </linearGradient>
+          <linearGradient id="hueRiverGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#8ee05a" stop-opacity="0.2" />
+            <stop offset="50%" stop-color="#8ee05a" stop-opacity="0.9" />
+            <stop offset="100%" stop-color="#ffcf5a" stop-opacity="0.3" />
+          </linearGradient>
+        </defs>
+
+        <!-- Hào quang cung đình phía sau tháp -->
+        <circle class="hue-halo-glow" cx="120" cy="68" r="56" fill="url(#hueHaloGrad)" />
+        <circle class="hue-halo-ring" cx="120" cy="68" r="54" stroke="url(#hueGoldGrad)" stroke-width="1.2" stroke-dasharray="5 6" stroke-opacity="0.45" />
+        <circle cx="120" cy="68" r="46" stroke="#8ee05a" stroke-width="0.7" stroke-opacity="0.18" />
+
+        <!-- 6 nhịp Cầu Trường Tiền hai bên (3 nhịp trái + 3 nhịp phải) -->
+        <g stroke="#8ee05a" stroke-opacity="0.55" stroke-width="1.4" stroke-linecap="round">
+          <!-- 3 nhịp trái -->
+          <path d="M16 122 Q28 98 40 122 Q52 98 64 122 Q76 98 88 122" />
+          <line x1="10" y1="122" x2="92" y2="122" stroke-width="1.8" />
+          <line x1="28" y1="110" x2="28" y2="122" stroke-width="0.85" stroke-opacity="0.4" />
+          <line x1="52" y1="110" x2="52" y2="122" stroke-width="0.85" stroke-opacity="0.4" />
+          <line x1="76" y1="110" x2="76" y2="122" stroke-width="0.85" stroke-opacity="0.4" />
+          <line x1="16" y1="122" x2="16" y2="126" stroke-width="2" />
+          <line x1="40" y1="122" x2="40" y2="126" stroke-width="2" />
+          <line x1="64" y1="122" x2="64" y2="126" stroke-width="2" />
+          <!-- 3 nhịp phải -->
+          <path d="M152 122 Q164 98 176 122 Q188 98 200 122 Q212 98 224 122" />
+          <line x1="148" y1="122" x2="230" y2="122" stroke-width="1.8" />
+          <line x1="164" y1="110" x2="164" y2="122" stroke-width="0.85" stroke-opacity="0.4" />
+          <line x1="188" y1="110" x2="188" y2="122" stroke-width="0.85" stroke-opacity="0.4" />
+          <line x1="212" y1="110" x2="212" y2="122" stroke-width="0.85" stroke-opacity="0.4" />
+          <line x1="176" y1="122" x2="176" y2="126" stroke-width="2" />
+          <line x1="200" y1="122" x2="200" y2="126" stroke-width="2" />
+          <line x1="224" y1="122" x2="224" y2="126" stroke-width="2" />
+        </g>
+
+        <!-- Tháp Phước Duyên 7 tầng (Chùa Thiên Mụ) -->
+        <g>
+          <!-- Đỉnh tháp búp sen -->
+          <line x1="120" y1="13" x2="120" y2="25" stroke="#ffcf5a" stroke-width="1.6" stroke-linecap="round" />
+          <circle cx="120" cy="11" r="2.2" fill="#ffcf5a" />
+
+          <!-- Tầng 7 -->
+          <rect x="113" y="31" width="14" height="6" fill="#0b2d20" stroke="#8ee05a" stroke-width="1" />
+          <path d="M106 27 Q113 29.5 120 24 Q127 29.5 134 27 L129 31 L111 31 Z" fill="url(#hueGoldGrad)" />
+          <rect class="hue-window w4" x="118.5" y="32.5" width="3" height="3.2" rx="1" fill="#ffcf5a" />
+
+          <!-- Tầng 6 -->
+          <rect x="110" y="42" width="20" height="7" fill="#0b2d20" stroke="#8ee05a" stroke-width="1" />
+          <path d="M102 38 Q111 40.5 120 35 Q129 40.5 138 38 L132 42 L108 42 Z" fill="url(#hueGoldGrad)" />
+          <rect class="hue-window w3" x="118.5" y="43.8" width="3" height="3.6" rx="1" fill="#ffcf5a" />
+
+          <!-- Tầng 5 -->
+          <rect x="107" y="54" width="26" height="7.5" fill="#0b2d20" stroke="#8ee05a" stroke-width="1" />
+          <path d="M98 50 Q109 53 120 47 Q131 53 142 50 L136 54 L104 54 Z" fill="url(#hueGoldGrad)" />
+          <rect class="hue-window w2" x="113" y="56" width="2.8" height="3.8" rx="1" fill="#ffcf5a" />
+          <rect class="hue-window" x="118.6" y="55.8" width="2.8" height="4" rx="1" fill="#ffcf5a" />
+          <rect class="hue-window w2" x="124.2" y="56" width="2.8" height="3.8" rx="1" fill="#ffcf5a" />
+
+          <!-- Tầng 4 -->
+          <rect x="104" y="66.5" width="32" height="8" fill="#0b2d20" stroke="#8ee05a" stroke-width="1" />
+          <path d="M94 62.5 Q107 65.5 120 59.5 Q133 65.5 146 62.5 L139 66.5 L101 66.5 Z" fill="url(#hueGoldGrad)" />
+          <rect class="hue-window w3" x="111" y="68.5" width="3" height="4" rx="1" fill="#ffcf5a" />
+          <rect class="hue-window w4" x="118.5" y="68.2" width="3" height="4.3" rx="1" fill="#ffcf5a" />
+          <rect class="hue-window w3" x="126" y="68.5" width="3" height="4" rx="1" fill="#ffcf5a" />
+
+          <!-- Tầng 3 -->
+          <rect x="101" y="79.5" width="38" height="8.5" fill="#0b2d20" stroke="#8ee05a" stroke-width="1" />
+          <path d="M90 75.5 Q105 79 120 72.5 Q135 79 150 75.5 L142 79.5 L98 79.5 Z" fill="url(#hueGoldGrad)" />
+          <rect class="hue-window" x="109" y="81.6" width="3.2" height="4.2" rx="1" fill="#ffcf5a" />
+          <rect class="hue-window w2" x="118.4" y="81.4" width="3.2" height="4.4" rx="1" fill="#ffcf5a" />
+          <rect class="hue-window" x="127.8" y="81.6" width="3.2" height="4.2" rx="1" fill="#ffcf5a" />
+
+          <!-- Tầng 2 -->
+          <rect x="98" y="93" width="44" height="9" fill="#0b2d20" stroke="#8ee05a" stroke-width="1" />
+          <path d="M85 89 Q102.5 93 120 86 Q137.5 93 155 89 L146 93 L94 93 Z" fill="url(#hueGoldGrad)" />
+          <rect class="hue-window w4" x="107" y="95.4" width="3.4" height="4.4" rx="1" fill="#ffcf5a" />
+          <rect class="hue-window w3" x="118.3" y="95" width="3.4" height="4.8" rx="1" fill="#ffcf5a" />
+          <rect class="hue-window w4" x="129.6" y="95.4" width="3.4" height="4.4" rx="1" fill="#ffcf5a" />
+
+          <!-- Tầng 1 (chân tháp & cổng vòm) -->
+          <rect x="93" y="107.5" width="54" height="11.5" fill="#0b2d20" stroke="#8ee05a" stroke-width="1.15" />
+          <path d="M79 103 Q99.5 107.5 120 100 Q140.5 107.5 161 103 L151 107.5 L89 107.5 Z" fill="url(#hueGoldGrad)" />
+          <path d="M114.5 119 V112.5 A5.5 5.5 0 0 1 125.5 112.5 V119 Z" fill="#04150f" stroke="#ffcf5a" stroke-width="1.1" />
+          <!-- Bệ đá -->
+          <rect x="86" y="119" width="68" height="3.5" rx="1.2" fill="#1f5c3f" stroke="#8ee05a" stroke-width="0.9" />
+        </g>
+
+        <!-- Dòng sóng Sông Hương -->
+        <g fill="none" stroke="url(#hueRiverGrad)" stroke-linecap="round">
+          <path class="hue-wave-line" d="M32 130 Q54 126 76 130 T120 130 T164 130 T208 130" stroke-width="1.7" />
+          <path class="hue-wave-line delay" d="M52 137 Q74 133 96 137 T140 137 T188 137" stroke-width="1.3" stroke-opacity="0.7" />
+          <path class="hue-wave-line" d="M78 143 Q99 140.5 120 143 T162 143" stroke-width="1" stroke-opacity="0.5" />
+        </g>
+      </svg>
+
+      <h2 class="hue-brand">AI <span>HueCyberSafe</span></h2>
+      <p class="hue-sub">Thành phố Huế • Lá chắn an toàn mạng</p>
+
+      <!-- Thanh tiến trình kèm biểu tượng Nón lá trượt -->
+      <div class="hue-track-wrap">
+        <svg id="hueProgressHead" class="hue-nonla-head" viewBox="0 0 24 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M12 1.5 L2 13.5 Q12 11.2 22 13.5 Z" fill="#ffcf5a" stroke="#04150f" stroke-width="0.9" stroke-linejoin="round" />
+          <line x1="12" y1="1.5" x2="7.5" y2="12.5" stroke="#8a6714" stroke-width="0.7" stroke-opacity="0.55" />
+          <line x1="12" y1="1.5" x2="12" y2="12.2" stroke="#8a6714" stroke-width="0.7" stroke-opacity="0.55" />
+          <line x1="12" y1="1.5" x2="16.5" y2="12.5" stroke="#8a6714" stroke-width="0.7" stroke-opacity="0.55" />
+        </svg>
+        <div class="hue-track">
+          <div id="hueProgressFill" class="hue-fill"></div>
+        </div>
+      </div>
+
+      <div class="hue-meta">
+        <span id="hueProgressMsg">Đang khởi tạo lá chắn số Cố đô...</span>
+        <span id="hueProgressPct">0%</span>
+      </div>
+
+      <button id="hueSkipBtn" type="button">Bỏ qua</button>
+    </div>
+  </div>
+
+  <!-- ==================== NAVBAR CỐ ĐỊNH ==================== -->
+  <header class="glass-nav fixed top-0 inset-x-0 z-50">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <!-- Logo -->
+      <a href="#trangchu" class="flex items-center gap-2.5 group focus:outline-none">
+        <div class="w-9 h-9 rounded-xl bg-cyber-neon/15 border border-cyber-neon/40 flex items-center justify-center text-cyber-neon group-hover:bg-cyber-neon group-hover:text-cyber-bg transition-all duration-200">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/>
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <span class="font-extrabold text-base tracking-tight text-cyber-text block">AI HueCyberSafe</span>
+          <span class="text-[11px] text-cyber-neon font-medium tracking-wide">AN TOÀN MẠNG • HUẾ</span>
+        </div>
+      </a>
+
+      <!-- Desktop Menu -->
+      <nav class="hidden md:flex items-center gap-1" aria-label="Điều hướng chính">
+        <a href="#trangchu" class="nav-link active px-3.5 py-2 rounded-lg text-sm font-medium text-cyber-muted hover:text-cyber-text hover:bg-white/5 transition-colors">Trang chủ</a>
+        <a href="#thuvien" class="nav-link px-3.5 py-2 rounded-lg text-sm font-medium text-cyber-muted hover:text-cyber-text hover:bg-white/5 transition-colors">Thư viện</a>
+        <a href="#quiz" class="nav-link px-3.5 py-2 rounded-lg text-sm font-medium text-cyber-muted hover:text-cyber-text hover:bg-white/5 transition-colors">Quiz Phishing</a>
+        <a href="#chat" class="nav-link px-3.5 py-2 rounded-lg text-sm font-medium text-cyber-muted hover:text-cyber-text hover:bg-white/5 transition-colors">Chatbot RAG</a>
+        <a href="#checker" class="nav-link px-3.5 py-2 rounded-lg text-sm font-medium text-cyber-muted hover:text-cyber-text hover:bg-white/5 transition-colors">Privacy Checker</a>
+        <a href="#minhbach" class="nav-link px-3.5 py-2 rounded-lg text-sm font-medium text-cyber-muted hover:text-cyber-text hover:bg-white/5 transition-colors">Minh bạch</a>
+      </nav>
+
+      <!-- Mobile Menu Button -->
+      <button id="mobileMenuBtn" class="md:hidden p-2 rounded-lg text-cyber-muted hover:text-cyber-neon hover:bg-white/5 transition-colors" aria-label="Mở menu">
+        <svg id="menuIconOpen" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+        <svg id="menuIconClose" class="w-6 h-6 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Thanh loading tiến độ cuộn trang -->
+    <div id="scrollProgress" aria-hidden="true"></div>
+
+    <!-- Mobile Dropdown -->
+    <div id="mobileMenu" class="hidden md:hidden border-t border-cyber-border/50 bg-cyber-bg/95 backdrop-blur-xl px-4 py-3 space-y-1">
+      <a href="#trangchu" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-cyber-text hover:bg-cyber-neon/10 hover:text-cyber-neon">Trang chủ</a>
+      <a href="#thuvien" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-cyber-text hover:bg-cyber-neon/10 hover:text-cyber-neon">Thư viện nội dung</a>
+      <a href="#quiz" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-cyber-text hover:bg-cyber-neon/10 hover:text-cyber-neon">Quiz chống Phishing</a>
+      <a href="#chat" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-cyber-text hover:bg-cyber-neon/10 hover:text-cyber-neon">Chatbot hỏi đáp RAG</a>
+      <a href="#checker" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-cyber-text hover:bg-cyber-neon/10 hover:text-cyber-neon">Prompt Privacy Checker</a>
+      <a href="#minhbach" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-cyber-text hover:bg-cyber-neon/10 hover:text-cyber-neon">Minh bạch & Phản hồi</a>
+    </div>
+  </header>
+
+  <main class="pt-20 pb-16">
+    <!-- ==================== 1. TRANG CHỦ (HERO) ==================== -->
+    <section id="trangchu" class="max-w-6xl mx-auto px-4 sm:px-6 pt-8 pb-16 md:pt-14 md:pb-20 scroll-mt-20">
+      <div class="grid lg:grid-cols-12 gap-10 items-center">
+        <!-- Cột trái: Nội dung chính -->
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyber-neon/10 border border-cyber-neon/30 text-cyber-neon text-xs font-semibold tracking-wide">
+            <span class="w-2 h-2 rounded-full bg-cyber-neon animate-pulse"></span>
+            Dự án cộng đồng an toàn mạng • Huế
+          </div>
+
+          <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.12] text-cyber-text">
+            AI <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyber-neon to-emerald-300">HueCyberSafe</span>
+          </h1>
+
+          <p class="text-base sm:text-lg text-cyber-muted leading-relaxed max-w-2xl">
+            Học cách nhận diện lừa đảo mạng, hỏi trợ lý Gemini và tự động che thông tin nhạy cảm trước khi gửi cho AI. Bảo vệ bản thân và gia đình trên không gian số mỗi ngày.
+          </p>
+
+          <!-- Nút CTA -->
+          <div class="flex flex-wrap gap-3.5 pt-1">
+            <a href="#chat" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-cyber-neon text-cyber-bg font-bold text-sm hover:brightness-110 hover:-translate-y-0.5 transition-all shadow-lg shadow-cyber-neon/20">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+              </svg>
+              Hỏi trợ lý AI ngay
+            </a>
+            <a href="#quiz" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-cyber-surface border border-cyber-border text-cyber-text font-semibold text-sm hover:border-cyber-neon/60 hover:bg-cyber-card hover:-translate-y-0.5 transition-all">
+              <svg class="w-4 h-4 text-cyber-amber" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+              Thử thách Quiz Phishing
+            </a>
+          </div>
+
+          <!-- Thanh cảnh báo nhanh đầu số 156 -->
+          <div class="flex items-start sm:items-center gap-3 p-3.5 rounded-xl bg-cyber-amber/10 border border-cyber-amber/30 text-sm">
+            <div class="shrink-0 w-8 h-8 rounded-lg bg-cyber-amber/20 text-cyber-amber flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+              </svg>
+            </div>
+            <p class="text-cyber-text/90 leading-snug">
+              <strong class="text-cyber-amber">Khẩn cấp:</strong> Gặp cuộc gọi hoặc tin nhắn lừa đảo? Phản ánh miễn phí tới đầu số <strong class="text-cyber-amber underline decoration-cyber-amber/50">156</strong> hoặc báo ngay cho ngân hàng & công an.
+            </p>
+          </div>
+        </div>
+
+        <!-- Cột phải: Cyber Shield Dashboard Card -->
+        <div class="lg:col-span-5">
+          <div class="glass-card rounded-2xl p-6 relative overflow-hidden">
+            <div class="absolute -top-12 -right-12 w-36 h-36 bg-cyber-neon/15 rounded-full blur-2xl pointer-events-none"></div>
+
+            <div class="flex items-center justify-between mb-5">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-cyber-neon/25 to-emerald-500/10 border border-cyber-neon/40 flex items-center justify-center text-cyber-neon">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                  </svg>
+                </div>
+                <div>
+                  <h2 class="font-bold text-cyber-text text-base">Cyber Shield Status</h2>
+                  <p class="text-xs text-cyber-neon flex items-center gap-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-cyber-neon"></span>
+                    Bảo vệ chủ động đang bật
+                  </p>
+                </div>
+              </div>
+              <span class="text-xs font-mono px-2.5 py-1 rounded-md bg-cyber-bg border border-cyber-border text-cyber-muted">v2.5</span>
+            </div>
+
+            <!-- Số liệu nhanh -->
+            <div class="grid grid-cols-3 gap-3 mb-5">
+              <div class="rounded-xl bg-cyber-bg/80 border border-cyber-border/70 p-3 text-center">
+                <div class="text-xl font-extrabold text-cyber-neon">5+</div>
+                <div class="text-[11px] text-cyber-muted mt-0.5">Tài liệu cốt lõi</div>
+              </div>
+              <div class="rounded-xl bg-cyber-bg/80 border border-cyber-border/70 p-3 text-center">
+                <div class="text-xl font-extrabold text-cyber-neon">100%</div>
+                <div class="text-[11px] text-cyber-muted mt-0.5">Che Prompt tại máy</div>
+              </div>
+              <div class="rounded-xl bg-cyber-bg/80 border border-cyber-border/70 p-3 text-center">
+                <div class="text-xl font-extrabold text-cyber-amber">RAG</div>
+                <div class="text-[11px] text-cyber-muted mt-0.5">Gemini Chatbot</div>
+              </div>
+            </div>
+
+            <!-- Danh sách lớp bảo vệ -->
+            <div class="space-y-2.5 text-sm">
+              <div class="flex items-center justify-between p-2.5 rounded-xl bg-cyber-bg/60 border border-cyber-border/50">
+                <span class="flex items-center gap-2 text-cyber-text">
+                  <svg class="w-4 h-4 text-cyber-neon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                  Nhận diện Phishing & Deepfake
+                </span>
+                <span class="text-[11px] font-mono text-cyber-neon">Sẵn sàng</span>
+              </div>
+              <div class="flex items-center justify-between p-2.5 rounded-xl bg-cyber-bg/60 border border-cyber-border/50">
+                <span class="flex items-center gap-2 text-cyber-text">
+                  <svg class="w-4 h-4 text-cyber-neon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                  Lọc tự động CCCD, SĐT, OTP, API Key
+                </span>
+                <span class="text-[11px] font-mono text-cyber-neon">Local</span>
+              </div>
+              <div class="flex items-center justify-between p-2.5 rounded-xl bg-cyber-bg/60 border border-cyber-border/50">
+                <span class="flex items-center gap-2 text-cyber-text">
+                  <svg class="w-4 h-4 text-cyber-neon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                  Minh bạch nguồn & góp ý cộng đồng
+                </span>
+                <span class="text-[11px] font-mono text-cyber-amber">Mở</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hàng thẻ truy cập nhanh 5 chức năng chính -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 mt-12">
+        <a href="#thuvien" class="glass-card rounded-xl p-4 hover:border-cyber-neon/50 hover:-translate-y-1 transition-all group">
+          <div class="w-9 h-9 rounded-lg bg-cyber-neon/10 text-cyber-neon flex items-center justify-center mb-3 group-hover:bg-cyber-neon group-hover:text-cyber-bg transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+          </div>
+          <h3 class="font-bold text-sm text-cyber-text">Thư viện AI</h3>
+          <p class="text-xs text-cyber-muted mt-1">5 bài học nền tảng gắn nhãn minh bạch</p>
+        </a>
+
+        <a href="#quiz" class="glass-card rounded-xl p-4 hover:border-cyber-neon/50 hover:-translate-y-1 transition-all group">
+          <div class="w-9 h-9 rounded-lg bg-cyber-amber/10 text-cyber-amber flex items-center justify-center mb-3 group-hover:bg-cyber-amber group-hover:text-cyber-bg transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
+          <h3 class="font-bold text-sm text-cyber-text">Quiz Phishing</h3>
+          <p class="text-xs text-cyber-muted mt-1">Kiểm tra phản xạ trước tình huống lừa đảo</p>
+        </a>
+
+        <a href="#chat" class="glass-card rounded-xl p-4 hover:border-cyber-neon/50 hover:-translate-y-1 transition-all group">
+          <div class="w-9 h-9 rounded-lg bg-cyber-neon/10 text-cyber-neon flex items-center justify-center mb-3 group-hover:bg-cyber-neon group-hover:text-cyber-bg transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+          </div>
+          <h3 class="font-bold text-sm text-cyber-text">Chatbot RAG</h3>
+          <p class="text-xs text-cyber-muted mt-1">Hỏi đáp Gemini trích dẫn nguồn trực tiếp</p>
+        </a>
+
+        <a href="#checker" class="glass-card rounded-xl p-4 hover:border-cyber-neon/50 hover:-translate-y-1 transition-all group">
+          <div class="w-9 h-9 rounded-lg bg-cyber-neon/10 text-cyber-neon flex items-center justify-center mb-3 group-hover:bg-cyber-neon group-hover:text-cyber-bg transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+          </div>
+          <h3 class="font-bold text-sm text-cyber-text">Privacy Checker</h3>
+          <p class="text-xs text-cyber-muted mt-1">Che dữ liệu nhạy cảm ngay trên trình duyệt</p>
+        </a>
+
+        <a href="#minhbach" class="glass-card rounded-xl p-4 hover:border-cyber-neon/50 hover:-translate-y-1 transition-all group">
+          <div class="w-9 h-9 rounded-lg bg-cyber-amber/10 text-cyber-amber flex items-center justify-center mb-3 group-hover:bg-cyber-amber group-hover:text-cyber-bg transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
+          <h3 class="font-bold text-sm text-cyber-text">Minh bạch</h3>
+          <p class="text-xs text-cyber-muted mt-1">Nguyên tắc AI & đóng góp ý kiến cộng đồng</p>
+        </a>
+      </div>
+    </section>
+
+    <!-- ==================== 2. THƯ VIỆN NỘI DUNG ==================== -->
+    <section id="thuvien" class="max-w-6xl mx-auto px-4 sm:px-6 py-14 scroll-mt-20">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-widest text-cyber-neon">Kiến thức nền tảng</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-cyber-text mt-1">Thư viện nội dung gắn nhãn AI</h2>
+          <p class="text-sm text-cyber-muted mt-1">Tra cứu nhanh các kỹ năng phòng tránh lừa đảo và sử dụng AI an toàn.</p>
+        </div>
+
+        <!-- Ô tìm kiếm -->
+        <div class="relative w-full md:w-80">
+          <svg class="w-4 h-4 text-cyber-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+          <input id="libSearch" type="text" placeholder="Tìm bài: OTP, link, mật khẩu, deepfake…" aria-label="Tìm bài trong thư viện"
+            class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-cyber-surface border border-cyber-border text-sm text-cyber-text placeholder-cyber-muted/70 focus:outline-none focus:border-cyber-neon transition-colors" />
+        </div>
+      </div>
+
+      <!-- Bộ lọc chủ đề -->
+      <div id="libFilters" class="flex flex-wrap gap-2 mb-6">
+        <button data-cat="Tất cả" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-cyber-neon text-cyber-bg transition-all">Tất cả</button>
+        <button data-cat="Phishing" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-cyber-surface border border-cyber-border text-cyber-muted hover:text-cyber-text hover:border-cyber-neon/50 transition-all">Phishing</button>
+        <button data-cat="Bảo mật" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-cyber-surface border border-cyber-border text-cyber-muted hover:text-cyber-text hover:border-cyber-neon/50 transition-all">Bảo mật</button>
+        <button data-cat="AI & Deepfake" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-cyber-surface border border-cyber-border text-cyber-muted hover:text-cyber-text hover:border-cyber-neon/50 transition-all">AI & Deepfake</button>
+        <button data-cat="Khẩn cấp" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-cyber-surface border border-cyber-border text-cyber-muted hover:text-cyber-text hover:border-cyber-neon/50 transition-all">Khẩn cấp</button>
+      </div>
+
+      <!-- Danh sách bài học -->
+      <div id="libGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- ==================== 3. QUIZ CHỐNG PHISHING ==================== -->
+    <section id="quiz" class="max-w-6xl mx-auto px-4 sm:px-6 py-14 scroll-mt-20">
+      <div class="mb-8">
+        <span class="text-xs font-mono uppercase tracking-widest text-cyber-amber">Thực hành tình huống</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-cyber-text mt-1">Quiz chống Phishing</h2>
+        <p class="text-sm text-cyber-muted mt-1">Thử sức với 4 tình huống lừa đảo phổ biến để đo lường mức độ cảnh giác của bạn.</p>
+      </div>
+
+      <div class="glass-card rounded-2xl p-6 sm:p-8 max-w-3xl mx-auto" id="quizContainer">
+        <!-- Nội dung Quiz được render bằng JS -->
+      </div>
+    </section>
+
+    <!-- ==================== 4. CHATBOT HỎI ĐÁP RAG ==================== -->
+    <section id="chat" class="max-w-6xl mx-auto px-4 sm:px-6 py-14 scroll-mt-20">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-widest text-cyber-neon">Trợ lý thông minh</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-cyber-text mt-1">Chatbot hỏi đáp RAG</h2>
+          <p class="text-sm text-cyber-muted mt-1">Tự động tra cứu thư viện HueCyberSafe và che dữ liệu nhạy cảm trước khi gửi lên Gemini.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="toggleCfgBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-cyber-surface border border-cyber-border text-xs font-semibold text-cyber-text hover:border-cyber-neon/60 transition-colors">
+            <svg class="w-4 h-4 text-cyber-neon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            Cài đặt Gemini
+          </button>
+          <button id="clearChatBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-cyber-surface border border-cyber-border text-xs font-semibold text-cyber-muted hover:text-red-400 hover:border-red-400/50 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            Xóa chat
+          </button>
+        </div>
+      </div>
+
+      <!-- Panel Cài đặt Gemini (đã ẩn API key khỏi giao diện) -->
+      <div id="cfgPanel" class="hidden glass-card rounded-2xl p-5 mb-4 border-cyber-neon/30">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-bold text-cyber-neon">Cấu hình Gemini API</h3>
+          <span id="cfgKeyBadge" class="inline-flex items-center gap-1.5 text-xs text-cyber-neon font-medium">
+            <span class="w-1.5 h-1.5 rounded-full bg-cyber-neon"></span>
+            API Key đã ẩn &amp; sẵn sàng
+          </span>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <span class="block text-xs font-medium text-cyber-muted mb-1.5">Trạng thái Gemini API Key</span>
+            <div class="w-full px-3.5 py-2.5 rounded-xl bg-cyber-bg border border-cyber-border text-sm font-mono text-cyber-muted flex items-center justify-between select-none">
+              <span id="cfgKeyText" class="tracking-widest">••••••••••••••••••••••••</span>
+              <span class="inline-flex items-center gap-1 text-[11px] font-sans font-semibold text-cyber-neon bg-cyber-neon/10 border border-cyber-neon/25 px-2 py-0.5 rounded-md">
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                Đã tách file
+              </span>
+            </div>
+          </div>
+          <div>
+            <label for="modelInput" class="block text-xs font-medium text-cyber-muted mb-1.5">Tên Model Gemini (mặc định)</label>
+            <input id="modelInput" list="modelSuggestions" value="gemini-3.5-flash-lite"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-cyber-bg border border-cyber-border text-sm font-mono text-cyber-text focus:outline-none focus:border-cyber-neon" />
+            <datalist id="modelSuggestions">
+              <option value="gemini-3.5-flash-lite"></option>
+              <option value="gemini-2.5-flash"></option>
+              <option value="gemini-2.0-flash"></option>
+              <option value="gemini-2.5-pro"></option>
+            </datalist>
+          </div>
+        </div>
+      </div>
+
+      <!-- Khung Chat chính -->
+      <div class="glass-card rounded-2xl overflow-hidden flex flex-col">
+        <!-- Khu vực tin nhắn -->
+        <div id="chatLog" aria-live="polite" class="h-[380px] sm:h-[420px] overflow-y-auto p-4 sm:p-6 space-y-4">
+          <!-- Tin nhắn chào mừng mặc định -->
+        </div>
+
+        <!-- Gợi ý câu hỏi nhanh (Quick Prompt Chips) -->
+        <div class="px-4 sm:px-6 py-2.5 border-t border-cyber-border/50 bg-cyber-bg/40 flex flex-wrap gap-2">
+          <button type="button" class="quick-chip px-3 py-1.5 rounded-full text-xs bg-cyber-surface border border-cyber-border text-cyber-muted hover:text-cyber-neon hover:border-cyber-neon/50 transition-colors">Có người xin mã OTP, tôi làm gì?</button>
+          <button type="button" class="quick-chip px-3 py-1.5 rounded-full text-xs bg-cyber-surface border border-cyber-border text-cyber-muted hover:text-cyber-neon hover:border-cyber-neon/50 transition-colors">Lỡ bấm vào link lừa đảo phải xử lý sao?</button>
+          <button type="button" class="quick-chip px-3 py-1.5 rounded-full text-xs bg-cyber-surface border border-cyber-border text-cyber-muted hover:text-cyber-neon hover:border-cyber-neon/50 transition-colors">Cách nhận biết cuộc gọi video Deepfake?</button>
+        </div>
+
+        <!-- Thanh nhập tin nhắn -->
+        <div class="p-3 sm:p-4 border-t border-cyber-border/60 bg-cyber-bg/70">
+          <div id="autoMaskNotice" class="hidden mb-2 px-3 py-1.5 rounded-lg bg-cyber-amber/15 border border-cyber-amber/30 text-xs text-cyber-amber flex items-center gap-2">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+            <span id="autoMaskText"></span>
+          </div>
+          <div class="flex items-end gap-2.5">
+            <textarea id="chatInput" rows="2" placeholder="Nhập câu hỏi an toàn mạng... (Enter để gửi, Shift+Enter xuống dòng)" aria-label="Câu hỏi cho trợ lý AI"
+              class="flex-1 px-4 py-2.5 rounded-xl bg-cyber-surface border border-cyber-border text-sm text-cyber-text placeholder-cyber-muted/70 focus:outline-none focus:border-cyber-neon resize-none"></textarea>
+            <button id="sendBtn" class="shrink-0 h-[46px] px-5 rounded-xl bg-cyber-neon text-cyber-bg font-bold text-sm hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed transition-all inline-flex items-center gap-2">
+              <span>Gửi</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. PROMPT PRIVACY CHECKER ==================== -->
+    <section id="checker" class="max-w-6xl mx-auto px-4 sm:px-6 py-14 scroll-mt-20">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-widest text-cyber-neon">Bảo vệ dữ liệu cá nhân</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-cyber-text mt-1">Prompt Privacy Checker</h2>
+          <p class="text-sm text-cyber-muted mt-1">Quét và tự động che thông tin nhạy cảm (CCCD, SĐT, email, mật khẩu, số thẻ, API Key) trước khi dán vào AI.</p>
+        </div>
+        <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-cyber-neon/10 border border-cyber-neon/30 text-cyber-neon text-xs font-semibold shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+          Xử lý 100% trên trình duyệt của bạn • Không gửi đi đâu
+        </div>
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-6">
+        <!-- Cột trái: Ô nhập -->
+        <div class="glass-card rounded-2xl p-5 flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <label for="promptInput" class="text-sm font-bold text-cyber-text">Nội dung Prompt gốc</label>
+            <div class="flex items-center gap-2">
+              <button id="samplePromptBtn" type="button" class="px-3 py-1.5 rounded-lg bg-cyber-neon/15 border border-cyber-neon/30 text-cyber-neon text-xs font-semibold hover:bg-cyber-neon/25 transition-colors">Thử ví dụ mẫu</button>
+              <button id="clearPromptBtn" type="button" class="px-3 py-1.5 rounded-lg bg-cyber-bg border border-cyber-border text-cyber-muted text-xs font-semibold hover:text-cyber-text transition-colors">Xóa</button>
+            </div>
+          </div>
+          <textarea id="promptInput" rows="7" placeholder="Dán đoạn văn bản hoặc prompt bạn định gửi cho AI vào đây..."
+            class="w-full flex-1 p-4 rounded-xl bg-cyber-bg border border-cyber-border text-sm text-cyber-text placeholder-cyber-muted/60 focus:outline-none focus:border-cyber-neon resize-none"></textarea>
+        </div>
+
+        <!-- Cột phải: Kết quả thời gian thực -->
+        <div class="glass-card rounded-2xl p-5 flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-sm font-bold text-cyber-text">Kết quả kiểm tra & Bản đã che</span>
+            <button id="copyMaskedBtn" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyber-neon text-cyber-bg text-xs font-bold hover:brightness-110 transition-all">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+              <span id="copyBtnText">Sao chép bản đã che</span>
+            </button>
+          </div>
+
+          <!-- Trạng thái & Badges -->
+          <div id="checkerStatus" class="text-xs text-cyber-muted mb-3">Nhập hoặc dán nội dung bên trái để bắt đầu quét tự động.</div>
+          <div id="checkerBadges" class="flex flex-wrap gap-1.5 mb-3"></div>
+
+          <!-- Khung kết quả đã che -->
+          <pre id="maskedOutput" class="flex-1 min-h-[140px] p-4 rounded-xl bg-cyber-bg border border-cyber-border font-mono text-xs sm:text-sm text-cyber-neon whitespace-pre-wrap break-words overflow-auto">Nội dung sau khi che thông tin nhạy cảm sẽ hiển thị tại đây...</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. MINH BẠCH & PHẢN HỒI ==================== -->
+    <section id="minhbach" class="max-w-6xl mx-auto px-4 sm:px-6 py-14 scroll-mt-20">
+      <div class="mb-8">
+        <span class="text-xs font-mono uppercase tracking-widest text-cyber-amber">Trách nhiệm & Cộng đồng</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-cyber-text mt-1">Minh bạch & Phản hồi</h2>
+        <p class="text-sm text-cyber-muted mt-1">Cam kết minh bạch khi sử dụng AI và kênh tiếp nhận ý kiến đóng góp từ cộng đồng.</p>
+      </div>
+
+      <!-- Lưới 4 thẻ Minh bạch -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
+        <div class="glass-card rounded-2xl p-5">
+          <div class="w-10 h-10 rounded-xl bg-cyber-amber/15 text-cyber-amber flex items-center justify-center mb-3">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+          </div>
+          <h3 class="font-bold text-sm text-cyber-text mb-1.5">AI có thể sai sót</h3>
+          <p class="text-xs text-cyber-muted leading-relaxed">Câu trả lời của chatbot do Gemini tạo và có thể sai. Hãy luôn kiểm chứng lại với các quyết định quan trọng.</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5">
+          <div class="w-10 h-10 rounded-xl bg-cyber-neon/15 text-cyber-neon flex items-center justify-center mb-3">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>
+          </div>
+          <h3 class="font-bold text-sm text-cyber-text mb-1.5">Dữ liệu gửi tới Google</h3>
+          <p class="text-xs text-cyber-muted leading-relaxed">Câu hỏi bạn gửi cho chatbot sẽ được chuyển tới máy chủ Google Gemini để xử lý (đã qua bộ lọc che thông tin nhạy cảm).</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5">
+          <div class="w-10 h-10 rounded-xl bg-cyber-neon/15 text-cyber-neon flex items-center justify-center mb-3">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          </div>
+          <h3 class="font-bold text-sm text-cyber-text mb-1.5">Góp ý công khai</h3>
+          <p class="text-xs text-cyber-muted leading-relaxed">Ý kiến đóng góp bên dưới sẽ hiển thị công khai cho cộng đồng. Vui lòng không ghi số điện thoại, CCCD hay thông tin cá nhân.</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5 border-cyber-amber/30">
+          <div class="w-10 h-10 rounded-xl bg-red-500/15 text-red-400 flex items-center justify-center mb-3">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+          </div>
+          <h3 class="font-bold text-sm text-cyber-text mb-1.5">Xử lý khẩn cấp</h3>
+          <p class="text-xs text-cyber-muted leading-relaxed">Khi gặp lừa đảo: gọi ngay ngân hàng khóa thẻ, trình báo công an nơi gần nhất và phản ánh cuộc gọi lừa đảo tới đầu số <strong class="text-cyber-amber">156</strong>.</p>
+        </div>
+      </div>
+
+      <!-- Form góp ý & Danh sách cộng đồng -->
+      <div class="grid lg:grid-cols-12 gap-6">
+        <!-- Form gửi ý kiến -->
+        <div class="lg:col-span-5 glass-card rounded-2xl p-6 h-fit">
+          <h3 class="font-bold text-base text-cyber-text mb-4">Gửi ý kiến đóng góp</h3>
+          <div class="space-y-4">
+            <div>
+              <label for="fbName" class="block text-xs font-medium text-cyber-muted mb-1.5">Tên hoặc biệt danh (tối đa 50 ký tự)</label>
+              <input id="fbName" type="text" maxlength="50" placeholder="Ví dụ: Minh Anh (Huế)"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-cyber-bg border border-cyber-border text-sm text-cyber-text placeholder-cyber-muted/60 focus:outline-none focus:border-cyber-neon" />
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="fbText" class="text-xs font-medium text-cyber-muted">Ý kiến của bạn</label>
+                <span id="fbCounter" class="text-[11px] font-mono text-cyber-muted">0/500</span>
+              </div>
+              <textarea id="fbText" maxlength="500" rows="4" placeholder="Chia sẻ góp ý cải thiện nội dung hoặc cảnh báo thủ đoạn mới (không ghi thông tin cá nhân)..."
+                class="w-full px-3.5 py-2.5 rounded-xl bg-cyber-bg border border-cyber-border text-sm text-cyber-text placeholder-cyber-muted/60 focus:outline-none focus:border-cyber-neon resize-none"></textarea>
+            </div>
+            <button id="fbSubmitBtn" class="w-full py-3 rounded-xl bg-cyber-neon text-cyber-bg font-bold text-sm hover:brightness-110 disabled:opacity-50 transition-all">
+              Gửi ý kiến đóng góp
+            </button>
+            <p id="fbStatus" aria-live="polite" class="text-xs text-center min-h-[16px]"></p>
+          </div>
+        </div>
+
+        <!-- Danh sách ý kiến & Chi tiết -->
+        <div class="lg:col-span-7 space-y-4">
+          <div id="fbDetail" class="hidden"></div>
+
+          <div class="glass-card rounded-2xl p-6">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-bold text-base text-cyber-text">Ý kiến từ cộng đồng</h3>
+              <button id="refreshFbBtn" class="text-xs text-cyber-neon hover:underline">Làm mới</button>
+            </div>
+            <div id="fbList" class="space-y-3 max-h-[380px] overflow-y-auto pr-1">
+              <p class="text-xs text-cyber-muted">Đang tải danh sách ý kiến...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 7. FOOTER ==================== -->
+  <footer class="border-t border-cyber-border/50 bg-cyber-bg/90">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-cyber-muted">
+      <div class="flex items-center gap-2">
+        <span class="font-bold text-cyber-text">Dự án học tập AI HueCyberSafe</span>
+        <span>•</span>
+        <span>Đầu số báo cáo lừa đảo: <strong class="text-cyber-amber">156</strong></span>
+      </div>
+      <div class="flex flex-wrap justify-center gap-4">
+        <a href="#trangchu" class="hover:text-cyber-neon transition-colors">Trang chủ</a>
+        <a href="#thuvien" class="hover:text-cyber-neon transition-colors">Thư viện</a>
+        <a href="#quiz" class="hover:text-cyber-neon transition-colors">Quiz</a>
+        <a href="#chat" class="hover:text-cyber-neon transition-colors">Chatbot</a>
+        <a href="#checker" class="hover:text-cyber-neon transition-colors">Privacy Checker</a>
+        <a href="#minhbach" class="hover:text-cyber-neon transition-colors">Minh bạch</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+  <script>
+    // Tiện ích chọn phần tử nhanh
+    const $ = (id) => document.getElementById(id);
+
+    // ==================== 0. LOADING BIỂU TƯỢNG TP. HUẾ ====================
+    (function initHueLoader() {
+      const loader = $('hueLoader');
+      const fill = $('hueProgressFill');
+      const head = $('hueProgressHead');
+      const pctEl = $('hueProgressPct');
+      const msgEl = $('hueProgressMsg');
+      const skipBtn = $('hueSkipBtn');
+
+      if (!loader) return;
+
+      const messages = [
+        { at: 0, text: 'Đang khởi tạo lá chắn số Cố đô...' },
+        { at: 38, text: 'Đang nạp thư viện chống Phishing & Deepfake...' },
+        { at: 74, text: 'Đang kết nối trợ lý AI HueCyberSafe...' },
+        { at: 96, text: 'Sẵn sàng bảo vệ không gian mạng Huế!' }
+      ];
+
+      let rafId = null;
+      let finished = false;
+      const duration = 1900;
+      const startTime = performance.now();
+
+      function closeLoader() {
+        if (finished) return;
+        finished = true;
+        if (rafId) cancelAnimationFrame(rafId);
+        fill.style.width = '100%';
+        head.style.left = '100%';
+        pctEl.textContent = '100%';
+        msgEl.textContent = messages[messages.length - 1].text;
+
+        loader.classList.add('is-hidden');
+        document.body.classList.remove('hue-loading');
+        setTimeout(() => {
+          loader.style.display = 'none';
+        }, 600);
+      }
+
+      function step(now) {
+        if (finished) return;
+        const t = Math.min((now - startTime) / duration, 1);
+        // Đường cong ease-in-out mượt mà
+        const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        const pct = Math.round(eased * 100);
+
+        fill.style.width = pct + '%';
+        head.style.left = pct + '%';
+        pctEl.textContent = pct + '%';
+
+        for (let i = messages.length - 1; i >= 0; i--) {
+          if (pct >= messages[i].at) {
+            msgEl.textContent = messages[i].text;
+            break;
+          }
+        }
+
+        if (t < 1) {
+          rafId = requestAnimationFrame(step);
+        } else {
+          setTimeout(closeLoader, 240);
+        }
+      }
+
+      skipBtn.addEventListener('click', closeLoader);
+      rafId = requestAnimationFrame(step);
+
+      // Phòng hờ tab nền làm chậm requestAnimationFrame
+      setTimeout(closeLoader, 4200);
+    })();
+
+    // Thanh tiến trình cuộn trang dưới Navbar
+    function updateScrollProgress() {
+      const bar = $('scrollProgress');
+      if (!bar) return;
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = maxScroll > 0 ? Math.min(100, Math.max(0, (window.scrollY / maxScroll) * 100)) : 0;
+      bar.style.width = pct.toFixed(1) + '%';
+    }
+    window.addEventListener('scroll', updateScrollProgress, { passive: true });
+    window.addEventListener('resize', updateScrollProgress, { passive: true });
+    updateScrollProgress();
+
+    // ==================== 1. NAVBAR & MOBILE MENU ====================
+    const mobileMenuBtn = $('mobileMenuBtn');
+    const mobileMenu = $('mobileMenu');
+    const menuIconOpen = $('menuIconOpen');
+    const menuIconClose = $('menuIconClose');
+
+    mobileMenuBtn.addEventListener('click', () => {
+      const isHidden = mobileMenu.classList.toggle('hidden');
+      menuIconOpen.classList.toggle('hidden', !isHidden);
+      menuIconClose.classList.toggle('hidden', isHidden);
+    });
+
+    document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+      link.addEventListener('click', () => {
+        mobileMenu.classList.add('hidden');
+        menuIconOpen.classList.remove('hidden');
+        menuIconClose.classList.add('hidden');
+      });
+    });
+
+    // Theo dõi mục đang xem để làm nổi bật Navbar
+    const sections = document.querySelectorAll('main section[id]');
+    const navLinks = document.querySelectorAll('.nav-link');
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const id = entry.target.getAttribute('id');
+            navLinks.forEach((l) => {
+              l.classList.toggle('active', l.getAttribute('href') === `#${id}`);
+            });
+          }
+        });
+      },
+      { rootMargin: '-30% 0px -60% 0px' }
+    );
+    sections.forEach((sec) => observer.observe(sec));
+
+    // ==================== 2. THƯ VIỆN NỘI DUNG ====================
+    const docs = [
+      {
+        title: 'Nhận biết email, tin nhắn phishing',
+        category: 'Phishing',
+        content: 'Dấu hiệu: thúc giục gấp, dọa khóa tài khoản, hứa trúng thưởng, tên miền gần giống tên thật, yêu cầu đăng nhập qua link lạ. Hãy tự gõ địa chỉ chính thức thay vì bấm link.',
+        prompt: 'Hãy cho tôi thêm ví dụ thực tế về email hoặc tin nhắn phishing để dễ nhận biết.'
+      },
+      {
+        title: 'Mã OTP và mật khẩu',
+        category: 'Bảo mật',
+        content: 'Không đưa mã OTP cho bất kỳ ai, kể cả người tự xưng là ngân hàng hay công an. Dùng mật khẩu dài, khác nhau cho mỗi tài khoản và bật xác thực hai lớp.',
+        prompt: 'Làm sao để tạo mật khẩu mạnh dễ nhớ và bật xác thực hai lớp an toàn?'
+      },
+      {
+        title: 'Giả mạo giọng nói và video bằng AI',
+        category: 'AI & Deepfake',
+        content: 'Deepfake có thể giả người thân để vay tiền. Hãy gọi lại bằng số đã lưu hoặc hỏi một mật hiệu gia đình trước khi chuyển tiền.',
+        prompt: 'Có dấu hiệu nào giúp tôi phát hiện cuộc gọi video bị giả mạo bằng AI Deepfake?'
+      },
+      {
+        title: 'Lỡ bấm link lừa đảo',
+        category: 'Khẩn cấp',
+        content: 'Ngắt mạng, đổi mật khẩu từ thiết bị khác, đăng xuất mọi phiên, gọi ngân hàng khóa thẻ, chụp lại bằng chứng và trình báo.',
+        prompt: 'Tôi lỡ bấm vào link lừa đảo và nhập mật khẩu, tôi cần làm gì ngay theo từng bước?'
+      },
+      {
+        title: 'Dùng AI an toàn',
+        category: 'AI & Deepfake',
+        content: 'Không dán CCCD, số thẻ, mật khẩu, số điện thoại hay dữ liệu nội bộ vào chatbot AI. Hãy che thông tin trước khi gửi.',
+        prompt: 'Những loại dữ liệu nào tuyệt đối không nên nhập vào chatbot AI?'
+      }
+    ];
+
+    let activeCategory = 'Tất cả';
+
+    function renderLibrary() {
+      const query = $('libSearch').value.trim().toLowerCase();
+      const filtered = docs.filter((d) => {
+        const matchCat = activeCategory === 'Tất cả' || d.category === activeCategory;
+        const matchText = (d.title + ' ' + d.content + ' ' + d.category).toLowerCase().includes(query);
+        return matchCat && matchText;
+      });
+
+      const grid = $('libGrid');
+      grid.innerHTML = '';
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-full glass-card rounded-2xl p-8 text-center text-sm text-cyber-muted">Không tìm thấy bài học phù hợp với từ khóa "<span class="text-cyber-text font-semibold">${escapeHtml(query)}</span>".</div>`;
+        return;
+      }
+
+      filtered.forEach((doc) => {
+        const card = document.createElement('article');
+        card.className = 'glass-card rounded-2xl p-5 flex flex-col justify-between hover:border-cyber-neon/40 transition-all';
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-2.5 py-1 rounded-md bg-cyber-neon/10 border border-cyber-neon/25 text-cyber-neon text-[11px] font-semibold">${escapeHtml(doc.category)}</span>
+              <span class="text-[11px] text-cyber-amber flex items-center gap-1">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                Nhãn: AI soạn, chưa được người kiểm duyệt
+              </span>
+            </div>
+            <h3 class="font-bold text-base text-cyber-text mb-2">${escapeHtml(doc.title)}</h3>
+            <p class="text-sm text-cyber-muted leading-relaxed">${escapeHtml(doc.content)}</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-cyber-border/50 flex justify-end">
+            <button type="button" class="ask-ai-btn inline-flex items-center gap-1.5 text-xs font-semibold text-cyber-neon hover:underline">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+              Hỏi AI thêm về mục này
+            </button>
+          </div>
+        `;
+        card.querySelector('.ask-ai-btn').addEventListener('click', () => {
+          $('chatInput').value = doc.prompt;
+          $('chat').scrollIntoView({ behavior: 'smooth' });
+          setTimeout(() => $('chatInput').focus(), 400);
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    $('libSearch').addEventListener('input', renderLibrary);
+    document.querySelectorAll('.filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeCategory = btn.dataset.cat;
+        document.querySelectorAll('.filter-btn').forEach((b) => {
+          const isActive = b.dataset.cat === activeCategory;
+          b.className = isActive
+            ? 'filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-cyber-neon text-cyber-bg transition-all'
+            : 'filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-cyber-surface border border-cyber-border text-cyber-muted hover:text-cyber-text hover:border-cyber-neon/50 transition-all';
+        });
+        renderLibrary();
+      });
+    });
+
+    // ==================== 3. QUIZ CHỐNG PHISHING ====================
+    const quizData = [
+      {
+        q: 'Tin nhắn: “Tài khoản sẽ bị khóa sau 30 phút, bấm link để xác minh”. Bạn làm gì?',
+        options: ['Bấm link ngay', 'Tự mở ứng dụng ngân hàng để kiểm tra', 'Trả lời tin nhắn để hỏi'],
+        answer: 1,
+        why: 'Thúc giục gấp là dấu hiệu phishing. Hãy luôn tự mở ứng dụng chính thức hoặc gõ địa chỉ trang web thay vì bấm link lạ.'
+      },
+      {
+        q: 'Địa chỉ nào đáng ngờ nhất?',
+        options: ['hue.gov.vn', 'hue-gov-vn.xyz', 'thuathienhue.gov.vn'],
+        answer: 1,
+        why: 'Đuôi lạ (.xyz) và dấu gạch nối bắt chước tên miền thật của cơ quan nhà nước (.gov.vn).'
+      },
+      {
+        q: '“Nhân viên ngân hàng” xin mã OTP. Bạn làm gì?',
+        options: ['Đọc mã', 'Chỉ đọc 3 số', 'Từ chối và gọi tổng đài chính thức'],
+        answer: 2,
+        why: 'Ngân hàng không bao giờ yêu cầu bạn đọc mã OTP. Tuyệt đối không chia sẻ dù chỉ một phần.'
+      },
+      {
+        q: 'Người thân gọi video xin tiền gấp, hình hơi giật. Bạn làm gì?',
+        options: ['Gọi lại số đã lưu', 'Chuyển ngay', 'Gửi trước một nửa'],
+        answer: 0,
+        why: 'Có thể là cuộc gọi giả mạo bằng AI (Deepfake). Hãy gọi lại bằng số điện thoại đã lưu hoặc hỏi mật hiệu gia đình.'
+      }
+    ];
+
+    let qIndex = 0;
+    let qScore = 0;
+
+    function renderQuiz() {
+      const container = $('quizContainer');
+      if (qIndex >= quizData.length) {
+        let rank = 'Cần nâng cao cảnh giác';
+        let rankColor = 'text-cyber-amber';
+        if (qScore === quizData.length) {
+          rank = 'Bậc thầy An Toàn Mạng';
+          rankColor = 'text-cyber-neon';
+        } else if (qScore >= 3) {
+          rank = 'Cảnh giác tốt';
+          rankColor = 'text-cyber-neon';
+        }
+
+        container.innerHTML = `
+          <div class="text-center py-4 space-y-4">
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-cyber-neon/15 border border-cyber-neon/40 flex items-center justify-center text-cyber-neon">
+              <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>
+            </div>
+            <h3 class="text-2xl font-extrabold text-cyber-text">Hoàn thành bài kiểm tra!</h3>
+            <p class="text-3xl font-extrabold text-cyber-neon">${qScore} / ${quizData.length} <span class="text-base font-normal text-cyber-muted">câu đúng</span></p>
+            <p class="text-sm font-semibold ${rankColor}">Xếp hạng: ${rank}</p>
+            <div class="pt-2">
+              <button id="restartQuizBtn" class="px-6 py-3 rounded-xl bg-cyber-neon text-cyber-bg font-bold text-sm hover:brightness-110 transition-all">Làm lại bài thi</button>
+            </div>
+          </div>
+        `;
+        $('restartQuizBtn').addEventListener('click', () => {
+          qIndex = 0;
+          qScore = 0;
+          renderQuiz();
+        });
+        return;
+      }
+
+      const item = quizData[qIndex];
+      const progress = Math.round(((qIndex + 1) / quizData.length) * 100);
+      const letters = ['A', 'B', 'C'];
+
+      container.innerHTML = `
+        <div class="flex items-center justify-between text-xs text-cyber-muted mb-2">
+          <span class="font-semibold text-cyber-text">Câu ${qIndex + 1} / ${quizData.length}</span>
+          <span>Điểm hiện tại: <strong class="text-cyber-neon">${qScore}</strong></span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-cyber-bg overflow-hidden mb-6">
+          <div class="h-full bg-gradient-to-r from-cyber-neon to-emerald-400 transition-all duration-300" style="width: ${progress}%"></div>
+        </div>
+        <h3 class="text-lg font-bold text-cyber-text mb-5 leading-snug">${escapeHtml(item.q)}</h3>
+        <div id="quizOptions" class="space-y-3"></div>
+        <div id="quizFeedback" class="hidden mt-5 p-4 rounded-xl border text-sm"></div>
+        <div id="quizNextWrap" class="hidden mt-5 flex justify-end">
+          <button id="nextQuizBtn" class="px-5 py-2.5 rounded-xl bg-cyber-neon text-cyber-bg font-bold text-sm hover:brightness-110 transition-all">
+            ${qIndex === quizData.length - 1 ? 'Xem kết quả' : 'Câu tiếp theo →'}
+          </button>
+        </div>
+      `;
+
+      const optionsWrap = $('quizOptions');
+      let answered = false;
+
+      item.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'w-full text-left p-4 rounded-xl bg-cyber-bg/80 border border-cyber-border hover:border-cyber-neon/60 hover:bg-cyber-card transition-all flex items-center gap-3.5 text-sm text-cyber-text';
+        btn.innerHTML = `
+          <span class="shrink-0 w-7 h-7 rounded-lg bg-cyber-surface border border-cyber-border flex items-center justify-center font-mono text-xs font-bold text-cyber-neon">${letters[idx]}</span>
+          <span>${escapeHtml(opt)}</span>
+        `;
+        btn.addEventListener('click', () => {
+          if (answered) return;
+          answered = true;
+          const isCorrect = idx === item.answer;
+          if (isCorrect) qScore++;
+
+          // Cập nhật màu cho tất cả các nút
+          Array.from(optionsWrap.children).forEach((child, cIdx) => {
+            child.disabled = true;
+            if (cIdx === item.answer) {
+              child.classList.remove('border-cyber-border', 'bg-cyber-bg/80');
+              child.classList.add('border-cyber-neon', 'bg-cyber-neon/15');
+            } else if (cIdx === idx && !isCorrect) {
+              child.classList.remove('border-cyber-border', 'bg-cyber-bg/80');
+              child.classList.add('border-red-500', 'bg-red-500/15');
+            } else {
+              child.classList.add('opacity-50');
+            }
+          });
+
+          const fb = $('quizFeedback');
+          fb.classList.remove('hidden');
+          fb.className = isCorrect
+            ? 'mt-5 p-4 rounded-xl border border-cyber-neon/40 bg-cyber-neon/10 text-sm text-cyber-text'
+            : 'mt-5 p-4 rounded-xl border border-red-500/40 bg-red-500/10 text-sm text-cyber-text';
+          fb.innerHTML = `<strong class="${isCorrect ? 'text-cyber-neon' : 'text-red-400'}">${isCorrect ? 'Chính xác!' : 'Chưa chính xác.'}</strong> ${escapeHtml(item.why)}`;
+
+          $('quizNextWrap').classList.remove('hidden');
+          $('nextQuizBtn').addEventListener('click', () => {
+            qIndex++;
+            renderQuiz();
+          });
+        });
+        optionsWrap.appendChild(btn);
+      });
+    }
+
+    // ==================== 4. PROMPT PRIVACY CHECKER ====================
+    const privacyRules = [
+      [/[\w.+-]+@[\w-]+\.[\w.]+/g, 'EMAIL'],
+      [/(mật khẩu|password|otp)\s*(là|:|=)\s*\S+/gi, 'BÍ MẬT'],
+      [/AIza[\w-]{20,}|sk-[\w-]{20,}|AQ\.[\w.-]{20,}/g, 'API KEY'],
+      [/\b(?:\d[ -]?){13,19}\b/g, 'SỐ THẺ'],
+      [/\b\d{12}\b/g, 'CCCD'],
+      [/(?:\+84|\b0)(?:[ .-]?\d){9}\b/g, 'SĐT']
+    ];
+
+    function scanSensitive(text) {
+      const found = [];
+      let masked = text;
+      for (const [regex, label] of privacyRules) {
+        masked = masked.replace(regex, () => {
+          found.push(label);
+          return `[${label}]`;
+        });
+      }
+      return { masked, found: [...new Set(found)] };
+    }
+
+    function updateCheckerUI() {
+      const val = $('promptInput').value;
+      const statusEl = $('checkerStatus');
+      const badgesEl = $('checkerBadges');
+      const maskedEl = $('maskedOutput');
+      const copyBtn = $('copyMaskedBtn');
+
+      if (!val.trim()) {
+        statusEl.textContent = 'Nhập hoặc dán nội dung bên trái để bắt đầu quét tự động.';
+        statusEl.className = 'text-xs text-cyber-muted mb-3';
+        badgesEl.innerHTML = '';
+        maskedEl.textContent = 'Nội dung sau khi che thông tin nhạy cảm sẽ hiển thị tại đây...';
+        copyBtn.classList.add('hidden');
+        return;
+      }
+
+      const { masked, found } = scanSensitive(val);
+      badgesEl.innerHTML = '';
+
+      if (found.length) {
+        statusEl.textContent = `Phát hiện ${found.length} loại thông tin nhạy cảm đã được che tự động:`;
+        statusEl.className = 'text-xs font-semibold text-cyber-amber mb-2';
+        found.forEach((tag) => {
+          const b = document.createElement('span');
+          b.className = 'px-2.5 py-0.5 rounded-full bg-cyber-amber/15 border border-cyber-amber/40 text-cyber-amber font-mono text-[11px] font-semibold';
+          b.textContent = tag;
+          badgesEl.appendChild(b);
+        });
+        maskedEl.textContent = masked;
+        copyBtn.classList.remove('hidden');
+      } else {
+        statusEl.textContent = 'Chưa thấy mẫu nhạy cảm phổ biến. Bạn vẫn nên tự kiểm tra lại tên riêng hoặc địa chỉ.';
+        statusEl.className = 'text-xs text-cyber-neon mb-3';
+        maskedEl.textContent = val;
+        copyBtn.classList.remove('hidden');
+      }
+    }
+
+    $('promptInput').addEventListener('input', updateCheckerUI);
+
+    $('samplePromptBtn').addEventListener('click', () => {
+      $('promptInput').value = 'Chào AI, giúp tôi viết email phản hồi ngân hàng. Số CCCD của tôi là 046099001234, SĐT 0912345678, email minhanh@example.com và mật khẩu: MatKhau123!.';
+      updateCheckerUI();
+    });
+
+    $('clearPromptBtn').addEventListener('click', () => {
+      $('promptInput').value = '';
+      updateCheckerUI();
+    });
+
+    $('copyMaskedBtn').addEventListener('click', () => {
+      const text = $('maskedOutput').textContent;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        $('copyBtnText').textContent = 'Đã sao chép!';
+        setTimeout(() => {
+          $('copyBtnText').textContent = 'Sao chép bản đã che';
+        }, 1800);
+      } catch (e) {}
+      document.body.removeChild(ta);
+    });
+
+    // ==================== 5. CHATBOT HỎI ĐÁP RAG ====================
+    // API key nằm trên server (api/chat.js), trình duyệt không giữ key.
+    const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
+    const chatHistory = [];
+
+    // Dọn dấu vết API key cũ từng lưu trong localStorage
+    try {
+      localStorage.removeItem('gk');
+      localStorage.removeItem('huecybersafe_gk');
+    } catch (e) {}
+
+    // Đảm bảo ô model luôn mặc định là gemini-3.5-flash-lite
+    $('modelInput').value = DEFAULT_MODEL;
+
+    if ($('cfgKeyText')) {
+      $('cfgKeyText').textContent = 'Lưu trên server';
+      $('cfgKeyText').classList.remove('tracking-widest');
+    }
+
+    $('toggleCfgBtn').addEventListener('click', () => {
+      $('cfgPanel').classList.toggle('hidden');
+    });
+
+    function appendMessage(role, text, sources = [], isThinking = false) {
+      const log = $('chatLog');
+      const wrap = document.createElement('div');
+      wrap.className = role === 'user' ? 'flex justify-end' : 'flex justify-start';
+
+      const bubble = document.createElement('div');
+      if (role === 'user') {
+        bubble.className = 'max-w-[85%] sm:max-w-[75%] rounded-2xl rounded-br-sm px-4 py-3 bg-cyber-neon text-cyber-bg text-sm font-medium whitespace-pre-wrap shadow-md';
+        bubble.textContent = text;
+      } else {
+        bubble.className = 'max-w-[90%] sm:max-w-[80%] rounded-2xl rounded-bl-sm px-4 py-3 bg-cyber-surface border border-cyber-border text-sm text-cyber-text whitespace-pre-wrap leading-relaxed';
+        if (isThinking) {
+          bubble.innerHTML = `
+            <div class="flex items-center gap-2 text-cyber-muted text-xs">
+              <span>Đang suy nghĩ</span>
+              <span class="inline-flex gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-cyber-neon dot-1"></span>
+                <span class="w-1.5 h-1.5 rounded-full bg-cyber-neon dot-2"></span>
+                <span class="w-1.5 h-1.5 rounded-full bg-cyber-neon dot-3"></span>
+              </span>
+            </div>
+            <div class="hue-chat-bar"></div>
+          `;
+        } else {
+          bubble.textContent = text;
+          if (sources.length) {
+            const srcDiv = document.createElement('div');
+            srcDiv.className = 'mt-3 pt-2.5 border-t border-cyber-border/60 flex flex-wrap items-center gap-1.5';
+            srcDiv.innerHTML = `<span class="text-[11px] text-cyber-muted mr-1">Nguồn tham khảo:</span>` +
+              sources.map((s) => `<span class="px-2 py-0.5 rounded-md bg-cyber-neon/10 border border-cyber-neon/25 text-cyber-neon text-[11px]">${escapeHtml(s.title)}</span>`).join('');
+            bubble.appendChild(srcDiv);
+          }
+        }
+      }
+
+      wrap.appendChild(bubble);
+      log.appendChild(wrap);
+      log.scrollTop = log.scrollHeight;
+      return bubble;
+    }
+
+    function initChat() {
+      $('chatLog').innerHTML = '';
+      chatHistory.length = 0;
+      appendMessage('ai', 'Chào bạn! Tôi là trợ lý AI HueCyberSafe. Bạn có thể hỏi tôi về cách nhận biết lừa đảo mạng, bảo vệ mã OTP, xử lý khi lỡ bấm link lạ hoặc cách dùng AI an toàn.');
+    }
+
+    $('clearChatBtn').addEventListener('click', initChat);
+
+    // RAG cục bộ: tìm tối đa 3 tài liệu liên quan nhất
+    function retrieveDocs(query) {
+      const words = query.toLowerCase().split(/[\s,.?!;:()]+/).filter((w) => w.length > 1);
+      return docs
+        .map((d) => {
+          const haystack = (d.title + ' ' + d.content + ' ' + d.category).toLowerCase();
+          const score = words.filter((w) => haystack.includes(w)).length;
+          return { d, score };
+        })
+        .filter((x) => x.score > 0)
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 3)
+        .map((x) => x.d);
+    }
+
+    async function sendChatMessage() {
+      const raw = $('chatInput').value.trim();
+      const model = $('modelInput').value.trim() || DEFAULT_MODEL;
+
+      if (!raw) return;
+
+      // Quét và che thông tin nhạy cảm trước khi gửi
+      const { masked, found } = scanSensitive(raw);
+      const notice = $('autoMaskNotice');
+      if (found.length) {
+        $('autoMaskText').textContent = `Đã tự động che thông tin nhạy cảm (${found.join(', ')}) trước khi gửi cho Gemini.`;
+        notice.classList.remove('hidden');
+        setTimeout(() => notice.classList.add('hidden'), 6000);
+      } else {
+        notice.classList.add('hidden');
+      }
+
+      const matchedDocs = retrieveDocs(masked);
+      appendMessage('user', masked);
+      $('chatInput').value = '';
+      $('sendBtn').disabled = true;
+
+      const thinkingBubble = appendMessage('ai', '', [], true);
+      const userTurn = { role: 'user', parts: [{ text: masked }] };
+
+      const sysText =
+        'Bạn là AI HueCyberSafe, trợ lý an toàn mạng thân thiện. Trả lời ngắn gọn, rõ ràng bằng tiếng Việt, không dùng ký tự markdown rườm rà. Ưu tiên sử dụng tài liệu tham khảo sau; nếu tài liệu không có thông tin thì nói rõ là kiến thức chung.\n' +
+        matchedDocs.map((d) => `- ${d.title}: ${d.content}`).join('\n');
+
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: sysText }] },
+            contents: [...chatHistory, userTurn]
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error?.message || `Mã lỗi HTTP ${res.status}`);
+        }
+
+        const modelContent = data.candidates?.[0]?.content;
+        const replyText = modelContent?.parts?.filter((p) => p.text && !p.thought).map((p) => p.text).join('').trim();
+
+        if (!replyText) {
+          throw new Error('Gemini không trả về nội dung phản hồi.');
+        }
+
+        chatHistory.push(userTurn, { role: 'model', parts: [{ text: replyText }] });
+        thinkingBubble.parentElement.remove();
+        appendMessage('ai', replyText, matchedDocs);
+      } catch (err) {
+        thinkingBubble.parentElement.remove();
+        appendMessage('ai', `Không thể kết nối tới Gemini: ${err.message}. Vui lòng kiểm tra lại tên model (mặc định: ${DEFAULT_MODEL}) hoặc kết nối mạng.`);
+      } finally {
+        $('sendBtn').disabled = false;
+        $('chatInput').focus();
+      }
+    }
+
+    $('sendBtn').addEventListener('click', sendChatMessage);
+    $('chatInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendChatMessage();
+      }
+    });
+
+    document.querySelectorAll('.quick-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        $('chatInput').value = chip.textContent;
+        sendChatMessage();
+      });
+    });
+
+    // ==================== 6. MINH BẠCH & PHẢN HỒI (FIREBASE) ====================
+    const DB_URL = 'https://huecyphersafe-default-rtdb.asia-southeast1.firebasedatabase.app/gopy';
+    let fbData = {};
+
+    $('fbText').addEventListener('input', () => {
+      $('fbCounter').textContent = `${$('fbText').value.length}/500`;
+    });
+
+    function showFeedbackDetail() {
+      const hash = location.hash;
+      const detailBox = $('fbDetail');
+      if (hash.startsWith('#ykien-')) {
+        const id = hash.slice(7);
+        const item = fbData[id];
+        if (item) {
+          detailBox.classList.remove('hidden');
+          detailBox.className = 'glass-card rounded-2xl p-5 border-cyber-neon/40';
+          detailBox.innerHTML = `
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-mono text-cyber-neon">Chi tiết ý kiến</span>
+              <button type="button" id="closeDetailBtn" class="text-xs text-cyber-muted hover:text-cyber-text">Đóng ✕</button>
+            </div>
+            <h4 class="font-bold text-cyber-text text-sm">${escapeHtml(item.name || 'Ẩn danh')}</h4>
+            <p class="text-sm text-cyber-muted mt-1.5 whitespace-pre-wrap">${escapeHtml(item.text || '')}</p>
+            <span class="block text-[11px] text-cyber-amber mt-2">${item.time ? new Date(item.time).toLocaleString('vi-VN') : ''}</span>
+          `;
+          $('closeDetailBtn').addEventListener('click', () => {
+            detailBox.classList.add('hidden');
+            history.replaceState(null, '', '#minhbach');
+          });
+          return;
+        }
+      }
+      detailBox.classList.add('hidden');
+    }
+
+    async function loadFeedbacks() {
+      const list = $('fbList');
+      list.innerHTML = '<p class="text-xs text-cyber-muted">Đang tải dữ liệu...</p>';
+      try {
+        const res = await fetch(`${DB_URL}.json`);
+        if (!res.ok) throw new Error('Không thể tải dữ liệu');
+        fbData = (await res.json()) || {};
+        const entries = Object.entries(fbData).reverse();
+
+        if (!entries.length) {
+          list.innerHTML = '<p class="text-xs text-cyber-muted">Chưa có ý kiến nào. Hãy là người đầu tiên đóng góp!</p>';
+          return;
+        }
+
+        list.innerHTML = '';
+        entries.forEach(([id, item]) => {
+          const a = document.createElement('a');
+          a.href = `#ykien-${id}`;
+          a.className = 'block p-3.5 rounded-xl bg-cyber-bg/70 border border-cyber-border/70 hover:border-cyber-neon/50 transition-all';
+          const timeStr = item.time ? new Date(item.time).toLocaleString('vi-VN') : '';
+          a.innerHTML = `
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <strong class="text-xs text-cyber-neon">${escapeHtml(item.name || 'Ẩn danh')}</strong>
+              <span class="text-[11px] text-cyber-muted">${escapeHtml(timeStr)}</span>
+            </div>
+            <p class="text-xs text-cyber-text/90 line-clamp-2">${escapeHtml(String(item.text || ''))}</p>
+          `;
+          list.appendChild(a);
+        });
+        showFeedbackDetail();
+      } catch (e) {
+        list.innerHTML = '<p class="text-xs text-cyber-amber">Không đọc được dữ liệu từ Firebase. Vui lòng kiểm tra kết nối mạng hoặc Rules của Realtime Database.</p>';
+      }
+    }
+
+    $('fbSubmitBtn').addEventListener('click', async () => {
+      const text = $('fbText').value.trim();
+      const name = $('fbName').value.trim() || 'Ẩn danh';
+      const status = $('fbStatus');
+
+      if (!text) {
+        status.textContent = 'Vui lòng nhập nội dung ý kiến trước khi gửi.';
+        status.className = 'text-xs text-center text-cyber-amber';
+        return;
+      }
+
+      $('fbSubmitBtn').disabled = true;
+      status.textContent = 'Đang gửi ý kiến...';
+      status.className = 'text-xs text-center text-cyber-muted';
+
+      try {
+        const res = await fetch(`${DB_URL}.json`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, text, time: Date.now() })
+        });
+        if (!res.ok) throw new Error('Lỗi gửi dữ liệu');
+        $('fbText').value = '';
+        $('fbCounter').textContent = '0/500';
+        status.textContent = 'Cảm ơn bạn! Ý kiến đã được gửi thành công.';
+        status.className = 'text-xs text-center text-cyber-neon';
+        loadFeedbacks();
+      } catch (e) {
+        status.textContent = 'Gửi không thành công. Vui lòng kiểm tra mạng hoặc Rules của Firebase.';
+        status.className = 'text-xs text-center text-red-400';
+      } finally {
+        $('fbSubmitBtn').disabled = false;
+      }
+    });
+
+    $('refreshFbBtn').addEventListener('click', loadFeedbacks);
+    window.addEventListener('hashchange', showFeedbackDetail);
+
+    // Chống XSS khi hiển thị chuỗi người dùng
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // Khởi chạy ban đầu
+    renderLibrary();
+    renderQuiz();
+    initChat();
+    loadFeedbacks();
+  </script>
+</body>
+</html>
